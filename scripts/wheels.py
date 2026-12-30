@@ -62,10 +62,6 @@ def lock(pins):
         lines.extend([f'{pad}resource "{name}" do', f'{pad}  url "{url}"',
                       f'{pad}  sha256 "{digest}"', f"{pad}end"])
 
-    for name in sorted(arm):
-        if arm[name] == intel[name]:
-            lines.append("")
-            resource(name, arm[name], "  ")
     for cpu, group in (("arm", arm), ("intel", intel)):
         lines.extend(["", f"  on_{cpu} do"])
         for name in sorted(group):
@@ -74,4 +70,8 @@ def lock(pins):
                     lines.append("")
                 resource(name, group[name], "    ")
         lines.append("  end")
+    for name in sorted(arm):
+        if arm[name] == intel[name]:
+            lines.append("")
+            resource(name, arm[name], "  ")
     return "\n".join(lines)

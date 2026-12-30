@@ -13,6 +13,30 @@ class AiTweakerMcp < Formula
   # Begin locked wheels
   # Runtime: mcp==2.4.1 tomlkit==0.15.3
 
+  on_arm do
+    resource "pydantic-core" do
+      url "https://files.pythonhosted.org/packages/5b/a6/5bc38ad74a5705bcfdf1fd4e2009a62638a45dc246e3b0fc8a86e8c9ff4b/pydantic_core-2.50.5-cp314-cp314-macosx_11_0_arm64.whl"
+      sha256 "e8fe516a4b3b06e4ff83b9adee4a786d28a617e5fb5fe90bda49fb6f52a5ac19"
+    end
+
+    resource "rpds-py" do
+      url "https://files.pythonhosted.org/packages/31/1d/a10cd0ffd8232096052d2d1f4ae69e44a0ea373db4a8a380031428303a78/rpds_py-2026.12.2-cp314-cp314-macosx_11_0_arm64.whl"
+      sha256 "4cead6bd60b7fb0914ff0ed1277ad76d3e11f4db7a02dd1de7d63a90abe63d86"
+    end
+  end
+
+  on_intel do
+    resource "pydantic-core" do
+      url "https://files.pythonhosted.org/packages/91/86/570c4fedb8eeab9062032bc45875490090477fddce932328a20b9cb834ff/pydantic_core-2.50.5-cp314-cp314-macosx_10_12_x86_64.whl"
+      sha256 "00598ae680c6e4a17cda01910e49c0da8ce15610505e6c57cec3f15d83daef88"
+    end
+
+    resource "rpds-py" do
+      url "https://files.pythonhosted.org/packages/e7/66/d41fe77a0e60189a33f948722d950d6c8383e1502dab1edfd57f97067317/rpds_py-2026.12.2-cp314-cp314-macosx_10_12_x86_64.whl"
+      sha256 "dd347b9e3371ddc7a4730e5f34f5c3242dc72fa2f23bccbd539e865574cfec28"
+    end
+  end
+
   resource "annotated-types" do
     url "https://files.pythonhosted.org/packages/55/0d/2169574afa94e34f477ceba1e739ae508ddc920b8a54c9e8fa6427054fda/annotated_types-0.9.0-py3-none-any.whl"
     sha256 "aaec44242fa1ca64010f6ee8b9f5c19108ad9d0ffed1bdf51a6676c639261ed0"
@@ -132,34 +156,10 @@ class AiTweakerMcp < Formula
     url "https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl"
     sha256 "438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e"
   end
-
-  on_arm do
-    resource "pydantic-core" do
-      url "https://files.pythonhosted.org/packages/5b/a6/5bc38ad74a5705bcfdf1fd4e2009a62638a45dc246e3b0fc8a86e8c9ff4b/pydantic_core-2.50.5-cp314-cp314-macosx_11_0_arm64.whl"
-      sha256 "e8fe516a4b3b06e4ff83b9adee4a786d28a617e5fb5fe90bda49fb6f52a5ac19"
-    end
-
-    resource "rpds-py" do
-      url "https://files.pythonhosted.org/packages/31/1d/a10cd0ffd8232096052d2d1f4ae69e44a0ea373db4a8a380031428303a78/rpds_py-2026.12.2-cp314-cp314-macosx_11_0_arm64.whl"
-      sha256 "4cead6bd60b7fb0914ff0ed1277ad76d3e11f4db7a02dd1de7d63a90abe63d86"
-    end
-  end
-
-  on_intel do
-    resource "pydantic-core" do
-      url "https://files.pythonhosted.org/packages/91/86/570c4fedb8eeab9062032bc45875490090477fddce932328a20b9cb834ff/pydantic_core-2.50.5-cp314-cp314-macosx_10_12_x86_64.whl"
-      sha256 "00598ae680c6e4a17cda01910e49c0da8ce15610505e6c57cec3f15d83daef88"
-    end
-
-    resource "rpds-py" do
-      url "https://files.pythonhosted.org/packages/e7/66/d41fe77a0e60189a33f948722d950d6c8383e1502dab1edfd57f97067317/rpds_py-2026.12.2-cp314-cp314-macosx_10_12_x86_64.whl"
-      sha256 "dd347b9e3371ddc7a4730e5f34f5c3242dc72fa2f23bccbd539e865574cfec28"
-    end
-  end
   # End locked wheels
 
   def install
-    python = Formula["python@3.14"].opt_bin/"python3.14"
+    python = formula_opt_bin("python@3.14")/"python3.14"
     # Restore the original wheel filenames, without Homebrew's cache prefixes.
     wheels = resources.map do |r|
       path = buildpath/File.basename(r.url)
@@ -174,7 +174,7 @@ class AiTweakerMcp < Formula
     server = "extensions/ai_tweaker_mcp.py"
     inreplace server do |s|
       s.gsub! "command = sys.executable", "command = \"#{opt_bin}/ai-tweaker-mcp\""
-      s.gsub! /^    args = \[\] if getattr\(sys, "frozen".*$/, "    args = []"
+      s.gsub!(/^    args = \[\] if getattr\(sys, "frozen".*$/, "    args = []")
     end
     libexec.install "src/ai_agent_cleaner", server
     (bin/"ai-tweaker-mcp").write <<~PYTHON
