@@ -1,0 +1,37 @@
+name: Check Homebrew packages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          checksum: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+          require-checksums: true
+          enable-cache: false
+          cache-python: false
+
+      - name: Check the updater and both packages
+        run: |
+          uv venv --no-cache --managed-python --python 3.14.11 "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python3 -m unittest discover -s scripts
+          ruby -c Casks/ai-tweaker.rb
+          ruby -c Formula/ai-tweaker-mcp.rb
+          # Check the whole tap, including the initial commit.
+          git diff --check "$(git hash-object -t tree /dev/null)" HEAD

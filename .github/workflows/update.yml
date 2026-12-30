@@ -1,0 +1,64 @@
+name: Sync stable AI Tweaker releases
+
+on:
+  schedule:
+    - cron: "27 */4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sync-stable-releases
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'korolevevgo-hub/homebrew-tap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          checksum: "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+          require-checksums: true
+          enable-cache: false
+          cache-python: false
+
+      - name: Prepare Python
+        run: |
+          uv venv --no-cache --managed-python --python 3.14.11 --seed "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Sync the latest stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update.py
+
+      - name: Verify the update
+        run: |
+          python3 -m unittest discover -s scripts
+          ruby -c Casks/ai-tweaker.rb
+          ruby -c Formula/ai-tweaker-mcp.rb
+          git diff --check HEAD
+          git diff --exit-code HEAD -- . ':(exclude)Casks/ai-tweaker.rb' ':(exclude)Formula/ai-tweaker-mcp.rb'
+
+      - name: Publish changed packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          packages=(Casks/ai-tweaker.rb Formula/ai-tweaker-mcp.rb)
+          if git diff --quiet HEAD -- "${packages[@]}"; then
+            echo "Both packages are current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update AI Tweaker Homebrew packages" -- "${packages[@]}"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
