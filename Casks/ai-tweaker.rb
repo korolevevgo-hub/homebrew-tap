@@ -5,8 +5,7 @@ cask "ai-tweaker" do
   sha256 arm:   "aae0cd60a698a910557a96013f9312e70ccb2a83978f9e07879d177e89d4d1cd",
          intel: "69fc515d0edf71e077b5965c6c5679006b725e5300f8f4e94b9a191da3c436a9"
 
-  url "https://github.com/korolevevgo-hub/AI-Tweaker/releases/download/v#{version}/ai-tweaker-macos-#{arch}.dmg",
-      verified: "github.com/korolevevgo-hub/AI-Tweaker/"
+  url "https://github.com/korolevevgo-hub/AI-Tweaker/releases/download/v#{version}/ai-tweaker-macos-#{arch}.dmg"
   name "AI Tweaker"
   desc "Review local coding agent permissions, MCP settings and storage"
   homepage "https://korolevevgo-hub.github.io/AI-Tweaker/"
