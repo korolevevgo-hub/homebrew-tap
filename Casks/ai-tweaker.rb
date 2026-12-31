@@ -1,9 +1,9 @@
 cask "ai-tweaker" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "1.1.0"
-  sha256 arm:   "0c5e74e4244de43dd058dea5ff931dfbae5ce8ac8acffcc0f4340b5946e68d58",
-         intel: "621828ebacec61da1d8f8af77079a3f23a3dc139bd095e017430695fcd911a68"
+  version "1.2.0"
+  sha256 arm:   "9d3fc161ccd9060aecd7bf194c87db1d6f3674b18dbd88b795b551c492947077",
+         intel: "dd9d0207890b2fe3c66dfe2ce249ac039e8b345e5cd9cab9f70fbbfdc5302028"
 
   url "https://github.com/korolevevgo-hub/AI-Tweaker/releases/download/v#{version}/ai-tweaker-macos-#{arch}.dmg"
   name "AI Tweaker"
