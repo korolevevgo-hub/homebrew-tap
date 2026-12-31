@@ -1,9 +1,9 @@
 class AiTweakerMcp < Formula
   desc "Inspect local coding agent settings and storage through read-only MCP tools"
   homepage "https://github.com/korolevevgo-hub/AI-Tweaker"
-  url "https://github.com/korolevevgo-hub/AI-Tweaker/archive/467a02588ed508e41ab2934b8be04e609fa8bf7f.tar.gz"
-  version "0.2.0"
-  sha256 "9e39bef2c2862507ee994828ddd77f3ccdf06e036c805c800a0717231afb0a9b"
+  url "https://github.com/korolevevgo-hub/AI-Tweaker/archive/b82992999ab5628eaad82dc8bf9beca65afa048d.tar.gz"
+  version "0.4.0"
+  sha256 "4b5c232ec02ea99d72f0372616dfbe1436bcc9d549be15c8641dea67f730157c"
   license "MIT"
 
   depends_on "cryptography"
